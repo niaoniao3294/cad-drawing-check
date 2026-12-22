@@ -11,6 +11,8 @@ description: Check CAD interior decoration drawings (施工图/装饰图 PDF) lo
 ## 依赖
 
 - Python 3 + `pymupdf`（PDF 解析与页面渲染）
+- Strata agent 自带视觉能力读图（不依赖 Ollama/外部 VLM 服务）；
+  也可派生本机子代理（strata-local 模型）做批量结构化分析
 - 可选：`sculta-bin\sculta.exe`（3D 模型核对，见 verify_model 部分）
 
 ## 工作流程
@@ -25,6 +27,17 @@ description: Check CAD interior decoration drawings (施工图/装饰图 PDF) lo
 
 注意：有些 CAD 导出的 PDF 文字层字体编码损坏（中文乱码）。此时以渲染页面图像为准，
 用视觉读图补齐乱码部分的尺寸与说明。
+
+### 1b. Strata + 本地模型协作（推荐）
+
+不需要 Ollama。两种用法：
+
+- **主代理直接查**：agent 用 `read_image` 逐页读渲染图，按下面清单核对（适合单张图纸）。
+- **子代理批量查**：派生一个本机子代理（strata-local 模型），让它读 `drawing-check/`
+  下的页面图和 `report.md`，按清单逐项输出结论表；主代理汇总 FAIL/WARN 项。
+
+子代理提示词模板：给出图纸页面图片路径清单 + 检查清单（见第 2 节），
+要求输出 Markdown 表格：检查项 | 图纸值 | 状态(PASS/FAIL/WARN) | 备注。
 
 ### 2. 检查清单（逐项核对并输出结论）
 
